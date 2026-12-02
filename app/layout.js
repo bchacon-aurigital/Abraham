@@ -1,8 +1,9 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "imagehover.css/css/imagehover.min.css";
 import "./globals.css";
-import { GoogleTagManager } from "@next/third-parties/google";
-import Script from "next/script";
+
+// Etiqueta de Google de la propiedad GA4 (formato nuevo con prefijo GTM-).
+const GOOGLE_TAG_ID = "GTM-MGK4H92G";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -73,11 +74,21 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" suppressHydrationWarning> 
-    <GoogleTagManager gtmId="GTM-MBW74K45" />
+    <html lang="es">
+    <head>
+      {/* Etiqueta de Google (GA4) */}
+      <script async src={`https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}`}></script>
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`,
+        }}
+      />
+    </head>
+    <script src="https://static.elfsight.com/platform/platform.js" async></script>
     <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
       {children}
-      <Script src="https://static.elfsight.com/platform/platform.js" strategy="lazyOnload" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }}
