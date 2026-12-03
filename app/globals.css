@@ -3,9 +3,7 @@
 @tailwind utilities;
 
 
-html {
-  scroll-behavior: smooth;
-}
+/* El scroll suave lo maneja Lenis (components/SmoothScroll.js); scroll-behavior: smooth choca con él. */
 
 :root {
   --background: #ffffff;

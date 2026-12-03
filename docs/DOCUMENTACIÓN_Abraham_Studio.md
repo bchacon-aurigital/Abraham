@@ -37,7 +37,7 @@ Se construye como **sitio estático** (`output: 'export'` en `next.config.mjs`):
 | Lenguaje | JavaScript (sin TypeScript). Alias `@/*` apuntando a la raíz definido en `jsconfig.json` |
 | Estilos | Tailwind CSS 3 + CSS global (`app/globals.css`) con fuentes locales mediante `@font-face` |
 | Animaciones | AOS (scroll), Framer Motion (hero), GSAP, react-just-parallax y react-scroll-parallax |
-| Integraciones externas | Google Tag Manager, SimplyMeet (agenda), Elfsight (feed de Instagram), Google Maps (embed), Waze y WhatsApp (enlaces) |
+| Integraciones externas | Etiqueta de Google (GA4), agenda propia con Google Apps Script + Google Calendar, Lenis (scroll suave), Elfsight (feed de Instagram), Google Maps (embed), Waze y WhatsApp (enlaces) |
 
 ### 1.3 Estructura de carpetas
 
@@ -51,10 +51,10 @@ Se construye como **sitio estático** (`output: 'export'` en `next.config.mjs`):
 │   │   ├── TreatmentsAndCare.js   # Servicios y precios (id="Servicios")
 │   │   ├── comunidad.js           # Horario, mapa, medios y modal con iframe
 │   │   ├── instagram.js           # Widget de Elfsight
-│   │   ├── calendarhit.js         # Iframe de agendamiento SimplyMeet
+│   │   ├── calendarhit.js         # Agenda de citas (fecha, hora y datos)
 │   │   └── footer.js              # Pie de página, contacto y créditos
 │   ├── globals.css                # Tailwind, variables CSS y @font-face
-│   ├── layout.js                  # Layout raíz, metadata SEO, GTM, JSON-LD
+│   ├── layout.js                  # Layout raíz, metadata SEO, etiqueta de Google, Lenis, JSON-LD
 │   ├── page.js                    # Página principal y pantalla de carga
 │   └── site.webmanifest
 ├── public/
@@ -72,7 +72,7 @@ Se construye como **sitio estático** (`output: 'export'` en `next.config.mjs`):
 
 ### 1.4 Flujo de la página
 
-1. `app/layout.js` define `<html lang="es">`, la metadata (título, descripción, Open Graph, canonical), el contenedor de Google Tag Manager, el script de Elfsight (`lazyOnload`) y el JSON-LD de tipo `BarberShop`.
+1. `app/layout.js` define `<html lang="es">`, la metadata (título, descripción, Open Graph, canonical), la etiqueta de Google (GA4) en el `<head>`, el scroll suave con Lenis (`SmoothScroll`), el script de Elfsight y el JSON-LD de tipo `BarberShop`.
 2. `app/page.js` es un componente cliente. Muestra una pantalla de carga (`LogoLoading.svg`, fondo `#3C5954`) hasta que el evento `load` de la ventana se dispara y transcurren 2 segundos.
 3. Pasada la carga se renderizan, en orden: `Navbar`, `Hero`, `AbrahamSection`, `TreatmentsAndCare`, `Comunidad`, `InstagramSection`, `Calendarhit`, `Footer`.
 
@@ -84,14 +84,15 @@ Se construye como **sitio estático** (`output: 'export'` en `next.config.mjs`):
 | `#Servicios` | `TreatmentsAndCare` | Corte de cabello, corte y barba, tinte y free style, membresía mensual, tratamiento capilar, entre otros, con precios en colones |
 | `#Comunidad` | `Comunidad` | Mensaje de bienvenida, horario, mapa de Google, medios (modal con iframe) y redes sociales |
 | `#Instagram` | `InstagramSection` | Widget Elfsight (`data-elfsight-app-lazy`) |
-| `#Calendarhit` | `Calendarhit` | Iframe de `app.simplymeet.me/abrahamstudio` |
+| `#Calendarhit` | `Calendarhit` | Agenda propia: calendario, horarios y formulario; habla con el Apps Script de `apps-script/` |
 
 ### 1.6 Integraciones externas
 
 | Servicio | Dónde | Notas |
 | --- | --- | --- |
-| Google Tag Manager | `app/layout.js` | ID `GTM-MBW74K45`, mediante `@next/third-parties/google` |
-| SimplyMeet | `calendarhit.js` | Iframe de reservas. Cambios de servicios o disponibilidad se hacen en la plataforma, no en el código |
+| Etiqueta de Google (GA4) | `app/layout.js` | ID `GTM-MGK4H92G` (formato nuevo de la etiqueta de GA4), snippet oficial en el `<head>` |
+| Agenda (Apps Script + Google Calendar) | `calendarhit.js`, `app/services/reservas.js`, `apps-script/Code.gs` | El horario vive en `HORARIO` de `Code.gs`; días libres y bloqueos se crean como eventos en el calendario. URL en `NEXT_PUBLIC_RESERVAS_URL`. Ver `apps-script/README.md` |
+| Lenis | `components/SmoothScroll.js` | Scroll suave en todo el sitio, incluidos los enlaces `#ancla` |
 | Elfsight | `layout.js` e `instagram.js` | Script de plataforma + contenedor con el ID de la app de Instagram |
 | Google Maps | `comunidad.js` | Iframe `embed` con la ubicación del estudio |
 | Waze / WhatsApp | `footer.js`, `hero.js`, `comunidad.js` | Enlaces directos. WhatsApp: `+506 8424-9981` |
@@ -138,7 +139,9 @@ Para probar la exportación localmente: `npx serve out`.
 | Cambiar horario, teléfono o dirección | `footer.js`, `comunidad.js` y el JSON-LD de `layout.js` (mantenerlos sincronizados) |
 | Cambiar textos SEO | `metadata` en `app/layout.js` |
 | Reemplazar videos o imágenes | `public/assets/` (conservar el mismo nombre o actualizar las referencias) |
-| Cambiar el ID de GTM | `<GoogleTagManager gtmId="..." />` en `app/layout.js` |
+| Cambiar la etiqueta de Google | `GOOGLE_TAG_ID` en `app/layout.js` |
+| Cambiar el horario de citas | `HORARIO` en `apps-script/Code.gs` (y publicar una versión nueva del Web App) |
+| Dar un día libre o bloquear horas | Crear un evento (de todo el día o con hora) en el calendario de la agenda |
 | Cambiar el widget de Instagram | Atributo `elfsight-app-<id>` en `instagram.js` |
 | Cambiar el calendario de reservas | `src` del iframe en `calendarhit.js` |
 
@@ -239,7 +242,7 @@ export default function ContactButton({ label }) {
 | --- | --- | --- |
 | `next` | 15.1.4 | Framework principal (App Router, exportación estática) |
 | `react` / `react-dom` | ^19.0.0 | Librería de interfaz |
-| `@next/third-parties` | ^16.3.0 | Integración de Google Tag Manager |
+| `lenis` | ^1.3.30 | Scroll suave |
 | `aos` | ^2.3.4 | Animaciones al hacer scroll (`data-aos`) |
 | `framer-motion` | ^11.18.0 | Animaciones de entrada del hero |
 | `gsap` | ^3.12.5 | Animaciones avanzadas |
@@ -264,8 +267,8 @@ export default function ContactButton({ label }) {
 
 | Servicio | Tipo | Responsable de la cuenta |
 | --- | --- | --- |
-| Google Tag Manager (`GTM-MBW74K45`) | Analítica | Definir en el handoff |
-| SimplyMeet (`abrahamstudio`) | Reservas | Cliente |
+| Google Analytics 4 (etiqueta `GTM-MGK4H92G`) | Analítica | Definir en el handoff |
+| Google Apps Script + Google Calendar | Agenda de citas | Cuenta de Google del estudio |
 | Elfsight | Widget de Instagram | Definir en el handoff |
 | Google Maps | Mapa embebido | — |
 | Hosting | Sitio estático | Definir en el handoff |
@@ -296,7 +299,7 @@ export default function ContactButton({ label }) {
 
 - [ ] La pantalla de carga aparece y da paso al contenido.
 - [ ] Todos los enlaces del navbar y del footer llevan a su ancla.
-- [ ] Los botones "Agenda" llevan a `#Calendarhit` y el iframe de SimplyMeet carga.
+- [ ] Los botones "Agenda" llevan a `#Calendarhit` y la agenda muestra horarios y confirma la cita (con `NEXT_PUBLIC_RESERVAS_URL` configurada).
 - [ ] El mapa de Google, el feed de Instagram y el modal de medios funcionan.
 - [ ] Los enlaces de WhatsApp, Facebook, Instagram y Waze abren el destino correcto.
 - [ ] Los videos reproducen (autoplay silenciado) y las imágenes cargan.
@@ -319,7 +322,7 @@ export default function ContactButton({ label }) {
 
 ### 4.5 Analítica
 
-- [ ] GTM carga con el ID `GTM-MBW74K45` (verificar con Tag Assistant o el modo vista previa).
+- [ ] La etiqueta de Google `GTM-MGK4H92G` carga y GA4 recibe datos (verificar con Tag Assistant o el informe en tiempo real).
 - [ ] Las etiquetas y eventos esperados se disparan.
 
 ### 4.6 Despliegue
@@ -424,7 +427,7 @@ El handoff es la transferencia ordenada del proyecto a otra persona o equipo (cl
 | --- | --- |
 | Repositorio | Acceso al repositorio, rama `main` estable y etiqueta de versión entregada |
 | Documentación | Este documento actualizado, más el `README.md` con instrucciones de arranque |
-| Accesos y cuentas | Lista de cuentas y propietarios: hosting, dominio y DNS, GTM, SimplyMeet, Elfsight y redes sociales |
+| Accesos y cuentas | Lista de cuentas y propietarios: hosting, dominio y DNS, Google Analytics, cuenta de Google de la agenda (Calendar y Apps Script), Elfsight y redes sociales |
 | Credenciales | Entregadas por un gestor de contraseñas o canal seguro; **nunca** por correo, chat o dentro del repositorio |
 | Assets originales | Logotipos, tipografías con su licencia, videos e imágenes fuente en máxima calidad |
 | Diseño | Enlace al archivo de diseño (Figma u otro) y guía de marca |
@@ -447,8 +450,8 @@ El handoff es la transferencia ordenada del proyecto a otra persona o equipo (cl
 | Repositorio | | | [ ] |
 | Hosting | | | [ ] |
 | Dominio / DNS | | | [ ] |
-| Google Tag Manager | | | [ ] |
-| SimplyMeet | | | [ ] |
+| Google Analytics 4 | | | [ ] |
+| Google Apps Script / Calendar (agenda) | | | [ ] |
 | Elfsight | | | [ ] |
 
 ### Estado del proyecto
@@ -466,7 +469,7 @@ El handoff es la transferencia ordenada del proyecto a otra persona o equipo (cl
 1. **Documentar mientras se construye**, no al final. Cada decisión no obvia debe quedar escrita (por qué se eligió algo, no solo qué).
 2. **Dejar el proyecto en estado verde:** `npm ci`, `npm run lint` y `npm run build` funcionan en una máquina limpia. Probarlo antes de entregar.
 3. **Reunión de traspaso** (30–60 min) con demostración: levantar el proyecto, hacer un cambio de precio, compilar y desplegar.
-4. **Registrar decisiones y limitaciones** (por ejemplo, que el sitio es estático y que SimplyMeet gestiona la agenda).
+4. **Registrar decisiones y limitaciones** (por ejemplo, que el sitio es estático y que la agenda corre en Google Apps Script con Google Calendar).
 5. **Entregar la propiedad de las cuentas al cliente**, no solo accesos temporales. Evitar cuentas personales de quien desarrolla.
 6. **Documentar los puntos de cambio frecuentes** (ver 1.9) para que el cliente o el mantenedor no necesiten leer todo el código.
 7. **Limpiar antes de entregar:** ramas obsoletas, archivos temporales, dependencias sin usar y secretos en el historial.
@@ -547,15 +550,15 @@ Observaciones detectadas al revisar el código, ordenadas por prioridad sugerida
 
 | # | Hallazgo | Impacto | Recomendación |
 | --- | --- | --- | --- |
-| 1 | `@next/third-parties` está en `^16.3.0` mientras `next` es `15.1.4` | Posibles incompatibilidades entre versiones | Alinear la versión de `@next/third-parties` con la de Next |
+| 1 | El horario del footer y de `comunidad.js` (L–V 8 am–9 pm, sábado 10 am–4 pm) no coincide con el de la agenda (`HORARIO` en `Code.gs`) | Información contradictoria para el cliente | Unificar el horario publicado con el de la agenda |
 | 2 | Todos los componentes se cargan con `ssr: false` y la página muestra una carga de 2 s | El HTML exportado queda casi vacío, lo que perjudica SEO y tiempo de carga percibido | Renderizar el contenido en el servidor/estático y mantener solo en cliente lo que requiera el navegador; reducir o eliminar el retardo artificial |
 | 3 | `site.webmanifest` tiene `name` y `short_name` vacíos y referencia `android-chrome-192x192.png`, que no existe | Manifiesto inválido; error 404 | Completar el manifiesto o eliminarlo, y añadir los íconos |
 | 4 | `images.formats` y `minimumCacheTTL` no tienen efecto con `output: 'export'` (no hay optimizador de imágenes en tiempo de ejecución) | Configuración engañosa | Usar `images: { unoptimized: true }` y optimizar los archivos de forma manual |
 | 5 | Nombres de archivo y componentes inconsistentes (`navbar.js`, `comunidad.js`, `calendarhit.js` en minúscula; `comunidad` como función de componente) | Incumple la convención de React y dificulta el linter | Renombrar a `PascalCase` |
 | 6 | `AOS.init()` se invoca en `navbar.js` y `hero.js` | Inicialización duplicada | Centralizar en un único lugar |
 | 7 | Servicios, precios, horario, teléfono y redes están repetidos y escritos en el JSX | Riesgo de inconsistencias al actualizar | Extraer a un módulo de datos (ver 5.2) |
-| 8 | Se usan etiquetas `<img>` en `calendarhit.js`; el iframe de SimplyMeet no tiene `title` ni `loading="lazy"` y el del mapa no tiene `title` | Rendimiento y accesibilidad | Usar `next/image` y completar atributos |
-| 9 | Dependencias sin uso en `app/` (verificado por búsqueda): `gsap`, `lucide-react`, `react-slick`, `slick-carousel` | Peso innecesario del bundle | Retirarlas con `npm uninstall` |
+| 8 | Se usan etiquetas `<img>` en `calendarhit.js` y el iframe del mapa no tiene `title` | Rendimiento y accesibilidad | Usar `next/image` y completar atributos |
+| 9 | Dependencias sin uso en `app/` (verificado por búsqueda): `gsap`, `react-slick`, `slick-carousel` | Peso innecesario del bundle | Retirarlas con `npm uninstall` |
 | 10 | Archivos de fuente con espacios en el nombre (`Copperplate Regular.ttf`, `Futura Bold font.ttf`) | Frágil en algunos servidores/URLs | Renombrar sin espacios y actualizar `globals.css` |
 | 11 | Hay `Geist` y `Geist_Mono` cargadas desde Google Fonts pero el diseño usa Copperplate/Futura | Peticiones y peso extra | Retirarlas si no se usan |
 | 12 | El `README.md` es la plantilla por defecto de `create-next-app` | Información poco útil para nuevos integrantes | Sustituirlo por un resumen del proyecto que enlace a esta documentación |

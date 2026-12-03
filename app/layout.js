@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "imagehover.css/css/imagehover.min.css";
 import "./globals.css";
+import SmoothScroll from "./components/SmoothScroll";
 
 // Etiqueta de Google de la propiedad GA4 (formato nuevo con prefijo GTM-).
 const GOOGLE_TAG_ID = "GTM-MGK4H92G";
@@ -88,6 +89,7 @@ gtag('js', new Date());`,
     </head>
     <script src="https://static.elfsight.com/platform/platform.js" async></script>
     <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <SmoothScroll />
       {children}
       <script
         type="application/ld+json"
