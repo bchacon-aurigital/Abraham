@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarDays, Check, Clock, MapPin } from "lucide-react";
 import Calendario from "./agenda/Calendario";
 import { DIAS_ABIERTOS, MAX_DIAS, obtenerHorarios, reservarCita, toISODate } from "../services/reservas";
@@ -13,13 +13,37 @@ const DATOS_INICIALES = { nombre: "", correo: "", telefono: "", sitio: "" };
 const formatFecha = (date) =>
   date.toLocaleDateString("es-CR", { weekday: "long", day: "numeric", month: "long" });
 
+// Dominios de correos temporales más comunes.
+const CORREOS_TEMPORALES = [
+  "mailinator.com", "tempmail.com", "temp-mail.org", "temp-mail.io", "10minutemail.com", "guerrillamail.com",
+  "guerrillamail.net", "sharklasers.com", "yopmail.com", "trashmail.com", "getnada.com", "maildrop.cc",
+  "dispostable.com", "fakeinbox.com", "throwawaymail.com", "mohmal.com", "emailondeck.com", "mintemail.com",
+  "tempail.com", "tempr.email", "discard.email", "mailnesia.com", "burnermail.io", "spamgourmet.com",
+];
+
+const nombreValido = (nombre) => {
+  const partes = nombre.trim().split(/\s+/);
+  if (partes.length < 2) return false; // nombre y apellido
+  return partes.every(
+    (p) =>
+      /^[a-záéíóúüñ'.-]{2,}$/i.test(p) &&     // solo letras
+      !/(.)\1{2,}/i.test(p) &&                // sin "aaa"
+      /[aeiouáéíóúü]/i.test(p)                 // con alguna vocal (evita "xkcd", "jjkl")
+  );
+};
+
 const validar = (datos, { fecha, hora }) => {
   const errores = {};
   if (!fecha) errores.fecha = "Elegí una fecha";
   if (!hora) errores.hora = "Elegí una hora";
-  if (datos.nombre.trim().length < 3) errores.nombre = "Escribí tu nombre completo";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.correo.trim())) errores.correo = "Correo no válido";
-  if (!/^\d{8}$/.test(datos.telefono.replace(/[\s-]/g, ""))) errores.telefono = "Usá un número de 8 dígitos";
+  if (!nombreValido(datos.nombre)) errores.nombre = "Escribí tu nombre y apellido";
+  const correo = datos.correo.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) errores.correo = "Correo no válido";
+  else if (CORREOS_TEMPORALES.some((d) => correo.endsWith("@" + d) || correo.endsWith("." + d)))
+    errores.correo = "Usá un correo personal, no uno temporal";
+  const tel = datos.telefono.replace(/[\s-]/g, "");
+  if (!/^\d{8}$/.test(tel)) errores.telefono = "Usá un número de 8 dígitos";
+  else if (!/^[245678]/.test(tel) || /^(\d)\1{7}$/.test(tel)) errores.telefono = "Número de Costa Rica no válido";
   return errores;
 };
 
@@ -46,6 +70,8 @@ const inputClass =
   "w-full border-b border-white/20 bg-transparent py-2 font-futura-medium text-base tracking-wide text-white outline-none transition-colors placeholder:text-white/25 focus:border-[#D5A153]";
 
 export default function Calendarhit() {
+  // Momento en que se abrió el formulario: un envío en menos de 3 s es de un bot.
+  const abierto = useRef(Date.now());
   const [fecha, setFecha] = useState(null);
   const [hora, setHora] = useState(null);
   const [horarios, setHorarios] = useState([]);
@@ -103,13 +129,14 @@ export default function Calendarhit() {
         correo: datos.correo.trim(),
         telefono: "+506 " + datos.telefono.replace(/[\s-]/g, ""),
         sitio: datos.sitio,
+        tiempo: Date.now() - abierto.current,
       });
       setConfirmada({ fecha, hora, nombre: datos.nombre.trim(), correo: datos.correo.trim() });
       setDatos(DATOS_INICIALES);
       setIntentoEnvio(false);
       setErrores({});
     } catch (error) {
-      if (error.code === "REPETIDA") {
+      if (error.code === "REPETIDA" || error.code === "LIMITE") {
         setErrores({ envio: error.message });
       } else if (error.code === "OCUPADO") {
         setRecarga((n) => n + 1);
@@ -279,8 +306,11 @@ export default function Calendarhit() {
                       <input type="tel" name="telefono" value={datos.telefono} onChange={onChange} autoComplete="tel-national" inputMode="numeric" className={inputClass} placeholder="8888 8888" />
                     </div>
                   </Campo>
-                  {/* Campo trampa para bots: oculto para las personas. */}
-                  <input type="text" name="sitio" value={datos.sitio} onChange={onChange} tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+                  {/* Campo trampa para bots: fuera de pantalla (no display:none, que muchos bots ignoran). */}
+                  <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", top: "auto", width: 1, height: 1, overflow: "hidden" }}>
+                    <label htmlFor="sitio">Sitio web (dejar vacío)</label>
+                    <input type="text" id="sitio" name="sitio" value={datos.sitio} onChange={onChange} tabIndex={-1} autoComplete="off" />
+                  </div>
                 </div>
               </Paso>
 

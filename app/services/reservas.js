@@ -24,6 +24,48 @@ export const formatHora = (hour) => {
   return `${h12}:00 ${suffix}`;
 };
 
+// ---------- Límites por navegador (anti spam manual) ----------
+// Solo frenan el abuso casual: se saltan borrando los datos del navegador.
+
+const CLAVE_CITAS = "abraham_citas";
+const MAX_CITAS_ACTIVAS = 2;          // citas futuras a la vez desde este navegador
+const ESPERA_MS = 10 * 60 * 1000;     // tiempo mínimo entre una reserva y la siguiente
+
+const leerCitas = () => {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_CITAS)) || [];
+  } catch {
+    return [];
+  }
+};
+
+/** Devuelve un mensaje de error si este navegador no puede reservar ahora, o null. */
+export function revisarLimite() {
+  if (typeof window === "undefined") return null;
+  const ahora = Date.now();
+  const citas = leerCitas().filter((c) => c.inicio > ahora); // solo las que no han pasado
+  const ultima = Math.max(0, ...citas.map((c) => c.creada));
+  if (ahora - ultima < ESPERA_MS) {
+    const min = Math.ceil((ESPERA_MS - (ahora - ultima)) / 60000);
+    return `Acabás de agendar una cita. Esperá ${min} min para agendar otra.`;
+  }
+  if (citas.length >= MAX_CITAS_ACTIVAS) {
+    return `Ya tenés ${MAX_CITAS_ACTIVAS} citas pendientes. Para agendar otra, escribinos por WhatsApp.`;
+  }
+  return null;
+}
+
+const registrarCita = (fecha, hora) => {
+  try {
+    const inicio = new Date(`${fecha}T${hora}:00`).getTime();
+    const citas = leerCitas().filter((c) => c.inicio > Date.now());
+    citas.push({ inicio, creada: Date.now() });
+    localStorage.setItem(CLAVE_CITAS, JSON.stringify(citas));
+  } catch {
+    // Sin localStorage (modo privado estricto): no se limita.
+  }
+};
+
 const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Solo para desarrollo sin backend.
@@ -55,12 +97,27 @@ export async function obtenerHorarios(date) {
 }
 
 /**
- * Crea la cita. payload: { fecha (YYYY-MM-DD), hora ("10:00"), nombre, correo, telefono, comentarios, sitio }.
+ * Crea la cita. payload: { fecha (YYYY-MM-DD), hora ("10:00"), nombre, correo, telefono, comentarios, sitio (trampa), tiempo (ms en el formulario) }.
  * Lanza Error con `code === "OCUPADO"` si alguien tomó el horario mientras tanto.
  */
 export async function reservarCita(payload) {
+  // Trampas para bots: llenó el campo oculto o envió en menos de 3 s.
+  // Se finge éxito sin llamar al script, así el bot no se entera.
+  if (payload.sitio || payload.tiempo < 3000) {
+    await esperar(900);
+    return { ok: true };
+  }
+
+  const limite = revisarLimite();
+  if (limite) {
+    const error = new Error(limite);
+    error.code = "LIMITE";
+    throw error;
+  }
+
   if (!RESERVAS_URL) {
     await esperar(900);
+    registrarCita(payload.fecha, payload.hora);
     return { ok: true, simulado: true };
   }
 
@@ -83,5 +140,6 @@ export async function reservarCita(payload) {
     error.code = data.code;
     throw error;
   }
+  registrarCita(payload.fecha, payload.hora);
   return data;
 }
