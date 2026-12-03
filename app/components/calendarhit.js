@@ -188,7 +188,10 @@ export default function Calendarhit() {
                   {confirmada.hora.label}
                 </p>
                 <p className="mx-auto mt-2 max-w-sm font-futura-medium text-sm tracking-wide text-white/50">
-                  Te enviamos la confirmación a {confirmada.correo} (revisá también spam). Te esperamos, {confirmada.nombre.split(" ")[0]}.
+                  Te enviamos la confirmación a {confirmada.correo}. Te esperamos, {confirmada.nombre.split(" ")[0]}.
+                </p>
+                <p className="mx-auto mt-5 max-w-sm rounded-md border border-[#D5A153]/40 bg-[#D5A153]/10 px-4 py-3 font-futura-medium text-xs tracking-wide text-[#D5A153]">
+                  ¿No ves el correo? Revisá tu carpeta de spam o promociones y marcalo como &quot;No es spam&quot; para recibir el recordatorio.
                 </p>
               </div>
               <button

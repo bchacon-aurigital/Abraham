@@ -262,7 +262,14 @@ function plantilla_(titulo, intro, filas, botones, nota) {
 function enviar_(para, asunto, html, extra) {
   var opciones = { htmlBody: html, name: NEGOCIO.nombre };
   if (extra && extra.replyTo) opciones.replyTo = extra.replyTo;
-  MailApp.sendEmail(para, asunto, 'Abrí este correo en un lector compatible con HTML.', opciones);
+  // Versión en texto del mismo contenido: un cuerpo de texto genérico hace que más filtros lo manden a spam.
+  var texto = html
+    .replace(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g, '$2 ($1)')
+    .replace(/<\/(p|h1|tr|div)>/g, '\n').replace(/<\/td>/g, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim();
+  MailApp.sendEmail(para, asunto, texto, opciones);
 }
 
 function filasCita_(ev) {
