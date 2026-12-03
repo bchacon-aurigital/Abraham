@@ -27,44 +27,37 @@ body {
    @font-face
    ------------------- */
 
-/* Copperplate Regular */
+/* Fuentes en woff2 (la mitad de peso que ttf); swap muestra el texto mientras cargan. */
 @font-face {
   font-family: "Copperplate Regular";
-  src: url("/assets/fonts/Copperplate Regular.ttf") format("truetype");
+  src: url("/assets/fonts/copperplate-regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
+  font-display: swap;
 }
 
-/* CopperplateCC-Bold */
 @font-face {
   font-family: "Copperplate Bold";
-  src: url("/assets/fonts/CopperplateCC-Bold.ttf") format("truetype");
+  src: url("/assets/fonts/copperplate-bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
+  font-display: swap;
 }
 
-/* Futura Bold font */
 @font-face {
   font-family: "Futura Bold";
-  src: url("/assets/fonts/Futura Bold font.ttf") format("truetype");
+  src: url("/assets/fonts/futura-bold.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
+  font-display: swap;
 }
 
-/* futura medium condensed bt */
-@font-face {
-  font-family: "Futura Medium Condensed";
-  src: url("/assets/fonts/futura medium condensed bt.ttf") format("truetype");
-  font-weight: 500;
-  font-style: normal;
-}
-
-/* FuturaMediumBT */
 @font-face {
   font-family: "Futura Medium";
-  src: url("/assets/fonts/FuturaMediumBT.ttf") format("truetype");
+  src: url("/assets/fonts/futura-medium.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
+  font-display: swap;
 }
 
 

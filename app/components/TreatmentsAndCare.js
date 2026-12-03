@@ -44,7 +44,7 @@ export default function TreatmentsAndCare() {
           data-aos="fade-down"
         >
           <div className="absolute inset-0 bg-black/30 z-10 w-full h-full" />
-          <img
+          <img loading="lazy"
             className="absolute top-0 left-0 w-full h-full object-cover rounded-md"
             style={{ objectPosition: "50% 20%" }}
             src="/assets/ServiceImage1.avif"
@@ -94,7 +94,7 @@ export default function TreatmentsAndCare() {
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             src="/assets/service2.webm"
           />
           <div className="absolute bottom-0 z-10 p-4">
@@ -188,7 +188,7 @@ export default function TreatmentsAndCare() {
             loop
             muted
             playsInline
-            preload="auto"
+            preload="metadata"
             src="/assets/service6.webm"
           />
           <div className="absolute bottom-0 z-10 p-4">
@@ -274,7 +274,7 @@ export default function TreatmentsAndCare() {
           data-aos="fade-up"
         >
           <div className="absolute inset-0 bg-black/30 z-10 w-full h-full" />
-          <img
+          <img loading="lazy"
             className="absolute top-0 left-0 w-full h-full object-cover rounded-md"
             src="/assets/ServiceImage6.avif"
             alt="Asesoría y educación"
@@ -319,7 +319,7 @@ export default function TreatmentsAndCare() {
           data-aos="fade-up"
         >
           <div className="absolute inset-0 bg-black/30 z-10 w-full h-full" />
-          <img
+          <img loading="lazy"
             className="absolute top-0 left-0 w-full h-full object-cover rounded-md"
             src="/assets/ServiceImage7.avif"
             alt="Tratamiento Capilar"
@@ -359,7 +359,7 @@ export default function TreatmentsAndCare() {
           data-aos="fade-up"
         >
           <div className="absolute inset-0 bg-black/55 z-10 w-full h-full rounded-md" />
-          <img
+          <img loading="lazy"
             className="absolute top-0 left-0 w-full h-full object-cover rounded-md"
             style={{ objectPosition: "30% center" }}
             src="/assets/Service.avif"

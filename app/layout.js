@@ -1,20 +1,9 @@
-import { Geist, Geist_Mono } from "next/font/google";
 import "imagehover.css/css/imagehover.min.css";
 import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
 
 // Etiqueta de Google de la propiedad GA4 (formato nuevo con prefijo GTM-).
 const GOOGLE_TAG_ID = "GTM-MGK4H92G";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata = {
   metadataBase: new URL("https://abrahamstudio.calendarhit.com"),
@@ -88,7 +77,7 @@ gtag('js', new Date());`,
       />
     </head>
     <script src="https://static.elfsight.com/platform/platform.js" async></script>
-    <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+    <body className="antialiased">
       <SmoothScroll />
       {children}
       <script

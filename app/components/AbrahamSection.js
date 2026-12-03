@@ -47,7 +47,7 @@ const AbrahamSection = () => {
 
         <div className="w-full md:w-[40%] mt-8 md:mt-0" data-aos="fade-left">
           <div className="relative w-full h-[600px]">
-            <img
+            <img loading="lazy"
               src="/assets/abraham.avif"
               alt="Professional barber"
               className="w-full h-full object-cover rounded-lg"

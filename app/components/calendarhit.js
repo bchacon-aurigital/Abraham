@@ -143,10 +143,10 @@ export default function Calendarhit() {
       <section className="relative flex items-stretch py-8 md:py-0">
       {/* Imágenes decorativas a los lados del formulario */}
       <div className="relative hidden w-1/5 shrink-0 md:block" data-aos="fade-right">
-        <img src="/assets/BGcalendarhit1.png" alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img loading="lazy" src="/assets/BGcalendarhit1.avif" alt="" className="absolute inset-0 h-full w-full object-cover" />
       </div>
       <div className="relative hidden w-1/5 shrink-0 md:order-last md:block" data-aos="fade-left">
-        <img src="/assets/BGcalendarhit2.png" alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <img loading="lazy" src="/assets/BGcalendarhit2.avif" alt="" className="absolute inset-0 h-full w-full object-cover" />
       </div>
       <div
         className="relative z-10 mx-4 flex flex-1 flex-col overflow-hidden rounded-lg border border-white/10 bg-[#0c0c0c] md:mx-0 md:rounded-none md:border-0"

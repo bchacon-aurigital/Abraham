@@ -131,7 +131,7 @@ const Footer = () => {
           <p className="text-white uppercase text-[8px] text-center p-1 hover:text-[#28C0F5] ">
             Design and Development by :
           </p>
-          <img
+          <img loading="lazy"
             src="/assets/isotipo.avif"
             alt="Design and Development by aurigital"
             className="h-[20px] w-[20px]"
